@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YMG FOREX - Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#0f0f0f;color:#fff}
+header{background:#111;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #d4af37}
+header h1{color:#d4af37;font-size:20px}
+button{background:#d4af37;color:#000;border:none;padding:10px 15px;border-radius:8px;font-weight:bold;cursor:pointer}
+button.red{background:#ff4444;color:#fff}
+input,textarea,select{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:none;background:#222;color:#fff}
+.card{background:#1a1a1a;padding:15px;border-radius:12px;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#222;padding:15px;border-radius:12px;text-align:center}
+.stat b{font-size:24px;color:#d4af37;display:block}
+nav{display:flex;gap:8px;overflow-x:auto;padding:10px}
+nav button{background:#222;color:#fff}
+nav button.active{background:#d4af37;color:#000}
+.hidden{display:none}
+.course{border:1px solid #333;padding:12px;border-radius:10px;margin:10px 0}
+a{color:#d4af37}
+</style>
+</head>
+<body>
+
+<div id="loginPage" style="max-width:400px;margin:80px auto;padding:20px;text-align:center">
+<h1 style="color:#d4af37">YMG FOREX</h1>
+<p>Admin Dashboard Login</p>
+<div class="card">
+<input id="passInput" type="password" placeholder="Enter Password - default: ymg123">
+<button onclick="login()" style="width:100%">Login</button>
+<p style="font-size:12px;margin-top:10px;color:#aaa">Default password: ymg123 - Change am for Settings later</p>
+</div>
+</div>
+
+<div id="dashPage" class="hidden">
+<header><h1>YMG DASHBOARD</h1><button class="red" onclick="logout()">Logout</button></header>
+<nav>
+<button id="btn-overview" class="active" onclick="showTab('overview')">Overview</button>
+<button id="btn-courses" onclick="showTab('courses')">Courses</button>
+<button id="btn-orders" onclick="showTab('orders')">Orders</button>
+<button id="btn-customers" onclick="showTab('customers')">Customers</button>
+<button id="btn-settings" onclick="showTab('settings')">Settings</button>
+</nav>
+
+<div style="padding:15px">
+<div id="tab-overview">
+<div class="grid">
+<div class="stat">Total Sales<b id="totalSales">₵0</b></div>
+<div class="stat">Total Orders<b id="totalOrders">0</b></div>
+<div class="stat">Total Courses<b id="totalCourses">0</b></div>
+<div class="stat">Customers<b id="totalCustomers">0</b></div>
+</div>
+<div class="card"><h3>Recent Orders</h3><div id="recentOrders">No orders yet</div></div>
+</div>
+
+<div id="tab-courses" class="hidden">
+<button onclick="document.getElementById('addForm').classList.toggle('hidden')" style="width:100%">+ Add New Course</button>
+<div id="addForm" class="card hidden">
+<h3>Add New Course</h3>
+<input id="cName" placeholder="Course Name e.g. Forex Beginner PDF">
+<input id="cPrice" type="number" placeholder="Price in GHS e.g. 500">
+<textarea id="cDesc" placeholder="Small description about course"></textarea>
+<label>Cover Picture</label><input id="cImage" type="file" accept="image/*">
+<label>PDF File *</label><input id="cPdf" type="file" accept=".pdf">
+<button onclick="addCourse()" style="width:100%">Save Course</button>
+</div>
+<div id="courseList"></div>
+</div>
+
+<div id="tab-orders" class="hidden"><div class="card"><h3>All Orders</h3><div id="orderList">No orders yet</div></div></div>
+<div id="tab-customers" class="hidden"><div class="card"><h3>All Customers</h3><div id="customerList">No customers yet</div></div></div>
+
+<div id="tab-settings" class="hidden">
+<div class="card"><h3>Paystack Settings</h3>
+<input id="payPublic" placeholder="Paystack Public Key pk_test_...">
+<input id="paySecret" placeholder="Paystack Secret Key sk_test_...">
+<input id="whatsapp" placeholder="WhatsApp Number e.g. 233...">
+<button onclick="saveSettings()">Save Settings</button>
+</div>
+<div class="card"><h3>Change Password</h3>
+<input id="newPass" placeholder="New Password">
+<button onclick="changePass()">Change Password</button>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+let courses = JSON.parse(localStorage.getItem('ymg_courses')||'[]');
+let orders = JSON.parse(localStorage.getItem('ymg_orders')||'[]');
+let settings = JSON.parse(localStorage.getItem('ymg_settings')||'{}');
+function login(){
+  let p = document.getElementById('passInput').value;
+  let saved = localStorage.getItem('ymg_pass')||'ymg123';
+  if(p===saved){document.getElementById('loginPage').classList.add('hidden');document.getElementById('dashPage').classList.remove('hidden');render();}
+  else alert('Wrong password! Try ymg123');
+}
+function logout(){location.reload();}
+function showTab(t){
+  ['overview','courses','orders','customers','settings'].forEach(x=>{
+    document.getElementById('tab-'+x).classList.add('hidden');
+    document.getElementById('btn-'+x).classList.remove('active');
+  });
+  document.getElementById('tab-'+t).classList.remove('hidden');
+  document.getElementById('btn-'+t).classList.add('active');
+}
+function render(){
+  document.getElementById('totalCourses').innerText=courses.length;
+  document.getElementById('totalOrders').innerText=orders.length;
+  let total=orders.reduce((a,b)=>a+Number(b.amount||0),0);
+  document.getElementById('totalSales').innerText='₵'+total;
+  document.getElementById('totalCustomers').innerText=new Set(orders.map(o=>o.email)).size;
+  document.getElementById('courseList').innerHTML=courses.length?courses.map((c,i)=>`<div class="course"><b>${c.name}</b><br>₵${c.price}<br>${c.desc||''}<br><a href="${c.pdf}" download>Download PDF</a><br><br><button class="red" onclick="delCourse(${i})">Delete</button> <button onclick="toggleCourse(${i})">${c.hidden?'Show':'Hide'}</button></div>`).join(''):'No courses yet. Add one!';
+  document.getElementById('orderList').innerHTML=orders.length?orders.map(o=>`<div class="course">${o.name} - ${o.course} - ₵${o.amount} - ${o.status} - ${o.date}</div>`).join(''):'No orders yet';
+  document.getElementById('recentOrders').innerHTML=document.getElementById('orderList').innerHTML;
+  document.getElementById('customerList').innerHTML=orders.length?orders.map(o=>`<div class="course">${o.name} - ${o.email} - ${o.phone||''}</div>`).join(''):'No customers yet';
+  if(settings.payPublic) document.getElementById('payPublic').value=settings.payPublic;
+  if(settings.whatsapp) document.getElementById('whatsapp').value=settings.whatsapp;
+  localStorage.setItem('ymg_courses',JSON.stringify(courses));
+}
+function addCourse(){
+  let name=document.getElementById('cName').value;
+  let price=document.getElementById('cPrice').value;
+  let desc=document.getElementById('cDesc').value;
+  let pdfFile=document.getElementById('cPdf').files[0];
+  if(!name||!price){alert('Put name and price');return;}
+  if(!pdfFile){alert('Upload PDF');return;}
+  let reader=new FileReader();
+  reader.onload=function(e){
+    courses.push({name,price,desc,pdf:e.target.result,hidden:false});
+    localStorage.setItem('ymg_courses',JSON.stringify(courses));
+    render();alert('Course Added!');document.getElementById('addForm').classList.add('hidden');
+  };
+  reader.readAsDataURL(pdfFile);
+}
+function delCourse(i){if(confirm('Delete this course?')){courses.splice(i,1);render();}}
+function toggleCourse(i){courses[i].hidden=!courses[i].hidden;render();}
+function saveSettings(){
+  settings={payPublic:document.getElementById('payPublic').value,paySecret:document.getElementById('paySecret').value,whatsapp:document.getElementById('whatsapp').value};
+  localStorage.setItem('ymg_settings',JSON.stringify(settings));alert('Settings Saved!');
+}
+function changePass(){
+  let np=document.getElementById('newPass').value;
+  if(!np) return alert('Put new password');
+  localStorage.setItem('ymg_pass',np);alert('Password Changed!');
+}
+</script>
+</body>
+</html>
