@@ -61,20 +61,7 @@ table{width:100%;border-collapse:collapse;font-size:13px} th,td{padding:10px;bor
 <div class="section" id="courses">
 <h2>🔥 Our Courses — For Sale</h2>
 <p class="sub">Pick your level. Pay with MoMo. Start learning today.</p>
-
-<div class="card">
-<img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=800&q=80" alt="Beginner">
-<div class="in"><span class="tag">BEST FOR BEGINNERS</span><h3>📈 Forex Beginner Course</h3><p>What is Forex, pips, lots, candlesticks, MT5 setup, how to open your first trade safely.</p><p>⏱️ 12 Lessons • 🎥 Videos • 📄 PDF • ♾️ Lifetime Access</p><p class="price">GHS 250 <s>GHS 400</s> <span style="color:green;font-size:13px">-38% OFF</span></p><div class="row"><button class="buy" onclick="selectCourse('Forex Beginner Course - GHS 250')">Buy Now</button><button class="details" onclick="alert('Beginner: Perfect if you have never traded before.')">Details</button></div></div>
-</div>
-
-<div class="card">
-<img src="https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?w=800&q=80" alt="Pro">
-<div class="in"><span class="tag">MOST POPULAR 🔥</span><h3>🚀 Forex Pro Course</h3><p>Full strategy, support & resistance, risk management, psychology, live trading sessions.</p><p>⏱️ 28 Lessons • 🎥 Videos • 💬 Group • 📈 Signals 1 Month</p><p class="price">GHS 750 <s>GHS 1,200</s> <span style="color:green;font-size:13px">-37% OFF</span></p><div class="row"><button class="buy" onclick="selectCourse('Forex Pro Course - GHS 750')">Buy Now</button><button class="details" onclick="alert('Pro: For people who know basics and want a winning strategy.')">Details</button></div></div>
-</div>
-
-<div class="card">
-<img src="https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=800&q=80" alt="VIP">
-<div class="in"><span class="tag">VIP • LIMITED SLOTS</span><h3>👑 VIP Mentorship</h3><p>1-on-1 mentorship with YMG, live calls, personal strategy, signals for 3 months.</p><p>⏱️ 1-on-1 • 📞 Live Calls • 📈 Signals 3 Months • 🎓 Certificate</p><p class="price">GHS 1,500 <s>GHS 2,500</s> <span style="color:green;font-size:13px">-40% OFF</span></p><div class="row"><button class="buy" onclick="selectCourse('VIP Mentorship - GHS 1500')">Buy Now</button><button class="details" onclick="alert('VIP: Direct mentorship. Only 20 slots per month.')">Details</button></div></div>
+    <div id="coursesList"></div>
 </div>
 </div>
 
@@ -96,9 +83,7 @@ table{width:100%;border-collapse:collapse;font-size:13px} th,td{padding:10px;bor
 <label>Phone / WhatsApp</label><input id="phone" placeholder="e.g. 0551234567">
 <label>Select Course</label>
 <select id="course">
-<option>Forex Beginner Course - GHS 250</option>
-<option>Forex Pro Course - GHS 750</option>
-<option>VIP Mentorship - GHS 1500</option>
+
 </select>
 <label>Payment Method</label>
 <select id="pay"><option>MTN MoMo</option><option>Telecel Cash</option><option>AirtelTigo Money</option><option>Bank Transfer</option></select>
@@ -135,6 +120,13 @@ table{width:100%;border-collapse:collapse;font-size:13px} th,td{padding:10px;bor
 
 <script>
 function selectCourse(c){
+const DEFAULT_COURSES=[
+{name:"Forex Beginner Course",price:"250",desc:"What is Forex, pips, lots, candlesticks, MT5 setup, how to open your first trade safely.",img:"https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=800&q=80",tag:"BEST FOR BEGINNERS"},
+{name:"Forex Pro Course",price:"750",desc:"Full strategy, support & resistance, risk management, psychology, live trading sessions.",img:"https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?w=800&q=80",tag:"MOST POPULAR"},
+{name:"VIP Mentorship",price:"1500",desc:"1-on-1 mentorship with YMG, live calls, personal strategy, signals for 3 months.",img:"https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=800&q=80",tag:"VIP • LIMITED SLOTS"}];
+function getCourses(){let s=JSON.parse(localStorage.getItem('ymg_courses')||'[]');if(!s.length)return DEFAULT_COURSES;return s.filter(c=>!c.hidden);}
+function renderCourses(){let cs=getCourses();document.getElementById('coursesList').innerHTML=cs.map(c=>'<div class="card"><img src="'+(c.img||'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=800&q=80')+'"><div class="in"><span class="tag">'+(c.tag||'YMG COURSE')+'</span><h3>'+c.name+'</h3><p>'+(c.desc||'')+'</p><p class="price">GHS '+c.price+'</p><div class="row"><button class="buy" onclick="selectCourse(\''+c.name+' - GHS '+c.price+'\')">Buy Now</button><button class="details" onclick="alert(\''+(c.desc||c.name)+'\')">Details</button></div></div></div>').join('');document.getElementById('course').innerHTML=cs.map(c=>'<option>'+c.name+' - GHS '+c.price+'</option>').join('');}
+renderCourses();
   document.getElementById('course').value=c;
   document.getElementById('order').scrollIntoView({behavior:'smooth'});
 }
